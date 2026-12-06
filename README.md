@@ -37,6 +37,7 @@ You need a `.env` file with your Supabase credentials (see `.env.example`):
 ```
 VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 VITE_SUPABASE_ANON_KEY=eyJ...
+VITE_ADMIN_PASSCODE=        # optional, gates the host view
 ```
 
 > The `anon key` is public and safe to use in the browser, because the real security lives in the RLS policies in `schema.sql`. Never put the `service_role` key here.
