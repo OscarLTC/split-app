@@ -1,58 +1,61 @@
-# Split App (React + Vite + Supabase)
+# Split App
 
-App para dividir la cuenta de un restaurante y cobrar a cada invitado por link/QR.
-El admin carga los platos, los gestiona (marca cuáles se dividen) y publica el cobro;
-los invitados pagan su parte desde el link y el admin ve el avance en tiempo real.
+Split a restaurant bill and collect each guest's share through a link or QR code.
 
-## Flujo del admin (3 pasos)
-1. **Cargar platos** → nombre, cantidad y precio (formulario manual).
-2. **Gestionar** → marca los platos divididos (ej. lo del cumpleañero). El "entre
-   cuántos" se autocompleta con los platos que siguen activos, y es editable.
-3. **Publicar** → genera link + QR, guarda en Supabase y muestra el avance en vivo.
-   Cuando todos los platos están pagados, el cobro se marca como **finalizado**.
+The host enters the dishes, marks which ones are shared and publishes the bill. Guests pay their part from the link, and the host watches the progress update in real time.
 
-## Estructura
-- `src/pages/Admin.jsx` → vista admin (los 3 pasos)
-- `src/pages/Guest.jsx` → vista invitado (`/pay?id=...`)
-- `src/lib/split.js` → lógica del split (aplanar platos, dividir, totales)
-- `src/lib/supabase.js` → cliente de Supabase (lee `.env`)
-- `schema.sql` → tablas `bills` y `payments` para Supabase
-- `_legacy/` → versión anterior en HTML plano (solo referencia)
+**[Live demo →](https://split-app-gules-six.vercel.app)**
+
+Built with React, Vite and Supabase (Postgres, Realtime and Row Level Security).
+
+## Host flow (3 steps)
+
+1. **Add dishes:** name, quantity and price, entered in a form.
+2. **Manage:** mark the dishes that are split, for example the birthday person's order. The "split between" count fills itself in from the dishes that are still active, and you can edit it.
+3. **Publish:** generates a link and a QR code, saves the bill to Supabase and shows live progress. When every dish is paid, the bill is marked as **completed**.
+
+## Project structure
+
+- `src/pages/Admin.jsx`: host view (the 3 steps)
+- `src/pages/Guest.jsx`: guest view (`/pay?id=...`)
+- `src/lib/split.js`: split logic (flatten dishes, divide, totals)
+- `src/lib/supabase.js`: Supabase client (reads `.env`)
+- `schema.sql`: `bills` and `payments` tables for Supabase
+- `_legacy/`: earlier plain-HTML version (reference only)
 
 ---
 
-## Puesta en marcha (local)
+## Run locally
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
 ```
 
-Necesitas un archivo `.env` con tus credenciales de Supabase (ver `.env.example`):
+You need a `.env` file with your Supabase credentials (see `.env.example`):
 
 ```
-VITE_SUPABASE_URL=https://TU_PROJECT_REF.supabase.co
+VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 VITE_SUPABASE_ANON_KEY=eyJ...
 ```
 
-> La `anon key` es pública y segura en el navegador (la seguridad real está en las
-> políticas RLS de `schema.sql`). Nunca pongas aquí la `service_role`.
+> The `anon key` is public and safe to use in the browser, because the real security lives in the RLS policies in `schema.sql`. Never put the `service_role` key here.
 
-### Base de datos
-Una sola vez: Supabase → **SQL Editor** → pega `schema.sql` → **Run**
-(crea `bills` y `payments`, activa Realtime y los permisos).
+### Database
 
----
-
-## Deploy en Vercel
-
-1. Sube el repo a GitHub e **Import** en Vercel (detecta Vite solo).
-2. En **Settings → Environment Variables** agrega `VITE_SUPABASE_URL` y
-   `VITE_SUPABASE_ANON_KEY` con tus valores.
-3. Deploy. El `vercel.json` ya incluye el rewrite de SPA para que `/pay` funcione.
+One time only: in Supabase, open **SQL Editor**, paste `schema.sql` and click **Run**. It creates `bills` and `payments` and enables Realtime and the permissions.
 
 ---
 
-## Pendientes / ideas
-- Importar platos desde **foto del ticket** (OCR/IA) — segunda etapa.
-- Ajuste opcional al "total real" del recibo (propina/servicio) vía prorrateo.
+## Deploy to Vercel
+
+1. Push the repo to GitHub and **Import** it in Vercel, which detects Vite automatically.
+2. Under **Settings → Environment Variables**, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` with your values.
+3. Deploy. `vercel.json` already includes the SPA rewrite so `/pay` works.
+
+---
+
+## Roadmap
+
+- Import dishes from a **photo of the receipt** (OCR/AI).
+- Optionally adjust to the receipt's actual total (tip or service charge) by prorating it.
